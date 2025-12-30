@@ -5,7 +5,7 @@ const postSchema = {
         title: { type: 'string', },
         content: { type: 'string' },
         author: { type: 'string' },
-        authorId: { type: 'string', },
+        authorId: { type: 'string', format: 'uuid' },
         published: { type: 'boolean' },
         createdAt: { type: 'string', format: 'date-time' },
         updatedAt: { type: 'string', format: 'date-time' }
@@ -15,7 +15,7 @@ const postSchema = {
 const createPostSchema = {
     body: {
         type: 'object',
-        required: ['title', 'content'],
+        required: ['title', 'content', 'authorId'],
         properties: {
             title: {
                 type: 'string',
@@ -25,6 +25,9 @@ const createPostSchema = {
             content: {
                 type: 'string',
                 minLength: 10
+            },
+            authorId: {
+                type: 'number'
             },
             published: {
                 type: 'boolean',
@@ -75,11 +78,74 @@ const getPostSchema = {
     }
 };
 
+const updatePostSchema = {
+    params: {
+        type: 'object',
+        required: ['id'],
+        properties: {
+            id: { type: 'string', format: 'uuid'}
+        }
+    },
+    body: {
+        type: 'object',
+        required: ['title', 'content'],
+        properties: {
+            title: {
+                type: 'string',
+                minLength: 3,
+                maxLength: 10
+            },
+            content: {
+                type: 'string',
+                minLength: 10
+            },
+            published: {
+                type: 'boolean'
+            }
+        },
+        additionalProperties: false
+    },
+    response: {
+        200: postSchema,
+        404: {
+            type: 'object',
+            properties: {
+                error: { type: 'string' }
+            }
+        }
+    }
+};
+
+const deletePostSchema = {
+    params: {
+        type: 'object',
+        required: ['id'],
+        properties: {
+            id: {
+                type: 'string',
+                format: 'uuid'
+            }
+        }
+    },
+    response: {
+        204: {
+            type: 'null'
+        },
+        404: {
+            type: 'object',
+            properties: {
+                error: { type: 'string' }
+            }
+        }
+    }
+};
+
+
 export {
+    postSchema,
     createPostSchema,
     getAllPostsSchema,
     getPostSchema,
-    // TODO:
-    //updatePostSchema,
-    //deletePostSchema
+    updatePostSchema,
+    deletePostSchema
 };

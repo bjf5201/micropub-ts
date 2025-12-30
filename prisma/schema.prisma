@@ -14,25 +14,23 @@ datasource db {
 }
 
 model User {
-  id    String     @id @default(uuid())
+  @@map("users")
+
+  userId    Int     @id @default(autoincrement())
   email String  @unique
   name  String?
   posts Post[]
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  @@map("users")
 }
 
 model Post {
-  id        String     @id @default(uuid())
+  @@map("posts")
+
+  postId        Int    @id @default(autoincrement())
   title     String
   content   String?
   published Boolean @default(false)
-  author    User    @relation(fields: [authorId], references: [id])
-  authorId  String @default(uuid())
+  authorId  Int     @map("author_id")
+  author    User    @relation(fields: [authorId], references: [userId])
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
-
-  @@map("posts")
 }
